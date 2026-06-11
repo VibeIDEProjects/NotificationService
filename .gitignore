@@ -1,0 +1,63 @@
+# >>> VSCodeSync managed (do not edit between markers) >>>
+.vscode/vscodesync.json
+.vscode/vscodesync-local-backup/
+.vscodesync-quicktransfer/
+# <<< VSCodeSync managed <<<
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.cache
+*.log
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Vibe IDE
+.vibe/
+
+# --- PHP / Laravel (reference impl) ---
+src/laravel/vendor/
+src/laravel/.env
+src/laravel/storage/logs/*.log
+src/laravel/storage/framework/cache/
+src/laravel/storage/framework/sessions/
+src/laravel/storage/framework/views/
+src/laravel/bootstrap/cache/
+
+# --- Build / dist ---
+build/
+dist/
+*.tar.gz
+*.zip
+
+# --- Local / OS ---
+*.local
+.env.local
+.env.*.local
+*.bak
+*.tmp

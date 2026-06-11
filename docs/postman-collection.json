@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "Notification Service",
+    "description": "Postman collection for the Notification Service API. Health endpoints are public. All /api/v1/* requests require the X-API-Key header (configured via the apiKey collection variable).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health live",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health/live",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health",
+            "live"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Health ready",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health/ready",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health",
+            "ready"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create notifications (SMS transactional)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "11111111-2222-3333-4444-555555555555"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"channel\": \"sms\", \"priority\": \"transactional\", \"recipients\": [\"00000000-0000-0000-0000-000000000001\"], \"payload\": {\"text\": \"Hello!\"}}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/notifications",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "notifications"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get notification by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/notifications/00000000-0000-0000-0000-000000000001",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "notifications",
+            "00000000-0000-0000-0000-000000000001"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cancel notification (IT-8)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "dev-key"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/notifications/00000000-0000-0000-0000-000000000001/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "notifications",
+            "00000000-0000-0000-0000-000000000001",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Provider webhook: mark delivered",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"provider_message_id\": \"mock_sms_deadbeef\", \"delivered_at\": null}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/notifications/00000000-0000-0000-0000-000000000001/delivered",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "notifications",
+            "00000000-0000-0000-0000-000000000001",
+            "delivered"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Recipient history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recipients/00000000-0000-0000-0000-000000000001/notifications?limit=50&offset=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recipients",
+            "00000000-0000-0000-0000-000000000001",
+            "notifications"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "50"
+            },
+            {
+              "key": "offset",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    }
+  ,
+    {
+      "name": "Webhook receiver example (IT-3)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event\":\"notification.delivered\",\"timestamp\":\"2026-01-04T12:00:00+00:00\",\"data\":{\"id\":\"00000000-0000-0000-0000-000000000001\",\"status\":\"delivered\"}}"
+        },
+        "url": {
+          "raw": "{{webhookUrl}}/notifications",
+          "host": ["{{webhookUrl}}"],
+          "path": ["notifications"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "dev-local-key",
+      "type": "string",
+      "description": "Set this to one of the values in NOTIFICATIONS_API_KEYS. Empty in dev where NOTIFICATIONS_AUTH_ENABLED=false."
+    }
+  ]
+}

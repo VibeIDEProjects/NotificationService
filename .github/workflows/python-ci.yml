@@ -1,0 +1,80 @@
+name: python-ci
+
+# O-1: CI-пайплайн для Python-стека Notification Service.
+# Запускается на push в main и на каждый pull_request.
+#
+# Что делает:
+#   1. Lint (ruff) - fast syntax/style check, см. [tool.ruff] в pyproject.toml.
+#   2. Smoke-validate проект через scripts/final_check.py - тот же
+#      скрипт, что в этой доке. Гарантирует, что OpenAPI / Postman /
+#      синтаксис .py не разъехались.
+#   3. Unit/integration тесты pytest. Тесты используют SQLite in-memory
+#      (см. tests/conftest.py), отдельный Postgres в CI не нужен.
+#
+# Что НЕ делает (см. roadmap):
+#   - docker build - отдельный workflow (docker-publish.yml), потому что
+#     это долго и не нужно на каждый PR.
+#   - Type-check (mypy) - оставил за бортом: Pydantic-модели + строгая
+#     типизация требуют большой настройки mypy; включается отдельной
+#     задачей (см. roadmap / issues).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Не запускаем CI дважды на одинаковом коммите если уже идёт.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-ci:
+    name: lint + tests (python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: src/python/pyproject.toml
+
+      - name: Install dependencies
+        working-directory: src/python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint (ruff)
+        working-directory: src/python
+        run: |
+          ruff check app tests
+          ruff format --check app tests
+
+      - name: Project smoke-check
+        # final_check.py - наш собственный валидатор: считает Python/PHP/MD
+        # файлы, парсит OpenAPI/Postman, проверяет что нет пустых файлов.
+        # Запускаем из КОРНЯ проекта (не из src/python), потому что он
+        # сканирует оба стека.
+        run: python scripts/final_check.py
+
+      - name: Pytest
+        working-directory: src/python
+        env:
+          # Тесты используют SQLite in-memory; никакой внешней
+          # инфраструктуры не требуется. Эти ENV-значения - defaults
+          # из conftest.py, повторяем здесь для явности.
+          DATABASE_URL: "sqlite+aiosqlite:///:memory:"
+          NOTIFICATIONS_BROKER: kafka
+        run: |
+          pytest tests/ -x -v --tb=short

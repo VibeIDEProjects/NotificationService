@@ -1,0 +1,13 @@
+name: notification-service
+
+# Корневой docker-compose: поднимает Python-стек.
+# `include` (Compose v2.20+) подтягивает полный набор сервисов из
+# src/python/docker-compose.yml. Один файл → одна команда.
+#
+# Для Laravel-стека:
+#   docker compose -f src/laravel/docker-compose.yml up
+#
+# См. README.md.
+
+include:
+  - path: ./src/python/docker-compose.yml
